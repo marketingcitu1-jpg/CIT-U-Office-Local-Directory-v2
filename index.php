@@ -50,6 +50,7 @@
       const [newOffice, setNewOffice] = useState({ name: '', number: '', contact: '' });
       const [editingOffice, setEditingOffice] = useState(null);
       const [loading, setLoading] = useState(true);
+      const [isSearchFocused, setIsSearchFocused] = useState(false);
 
       useEffect(() => {
         loadData();
@@ -187,6 +188,12 @@
         );
       }, [offices, searchQuery]);
 
+      const featuredOffice = useMemo(() => {
+        if (filteredOffices.length > 0) return filteredOffices[0];
+        if (recentSearches.length > 0) return recentSearches[0];
+        return offices[0] || null;
+      }, [filteredOffices, recentSearches, offices]);
+
       const handleOfficeClick = (office) => {
         addToRecent(office);
       };
@@ -200,158 +207,248 @@
       }
 
       return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 p-4 sm:p-8">
-          <div className="max-w-4xl mx-auto">
-            {/* Header */}
+        <div
+          className="min-h-screen p-4 sm:p-6 relative overflow-hidden"
+          style={{
+            backgroundImage: `
+              radial-gradient(circle at 20% 30%, rgba(239,68,68,0.4), transparent 40%),
+              radial-gradient(circle at 80% 20%, rgba(251,146,60,0.3), transparent 35%),
+              radial-gradient(circle at 50% 80%, rgba(234,179,8,0.3), transparent 40%),
+              linear-gradient(135deg, #dc2626 0%, #ea580c 50%, #f59e0b 100%)
+            `
+          }}
+        >
+          {/* Animated background orbs */}
+          <div className="absolute inset-0 pointer-events-none overflow-hidden">
+            <div className="absolute -left-20 top-20 w-96 h-96 bg-red-400/20 blur-3xl rounded-full animate-pulse"></div>
+            <div className="absolute right-10 top-40 w-80 h-80 bg-yellow-300/20 blur-3xl rounded-full animate-pulse" style={{ animationDelay: '1s' }}></div>
+            <div className="absolute left-1/2 bottom-20 w-72 h-72 bg-orange-400/20 blur-3xl rounded-full animate-pulse" style={{ animationDelay: '2s' }}></div>
+          </div>
+
+          <div className="max-w-6xl mx-auto relative">
+            {/* Header with Pokédex branding */}
             <div className="mb-8">
-              <h1 className="text-4xl font-bold text-slate-800 mb-2">CIT-U Office Local Directory</h1>
-              <p className="text-slate-600">Search and manage your office contacts</p>
+              <div className="inline-flex items-center gap-3 px-5 py-2.5 bg-gradient-to-r from-red-600 to-red-700 border-2 border-yellow-400 rounded-full shadow-xl backdrop-blur">
+                <div className="relative">
+                  <div className="w-4 h-4 bg-yellow-400 rounded-full shadow-[0_0_20px_rgba(250,204,21,0.8)] animate-pulse"></div>
+                  <div className="absolute inset-0 w-4 h-4 bg-yellow-300 rounded-full animate-ping"></div>
+                </div>
+                <span className="text-sm font-black tracking-widest text-yellow-100 uppercase">Pokédex Active</span>
+              </div>
+              <h1 className="text-5xl sm:text-6xl font-black text-white mt-5 drop-shadow-[0_8px_32px_rgba(0,0,0,0.4)] leading-tight">
+                CIT-U Office Local Directory Dex
+              </h1>
+              <p className="text-yellow-100 mt-3 text-xl font-semibold drop-shadow-lg">Gotta call 'em all! Search and capture office contacts.</p>
             </div>
 
-            {/* Search and Action Buttons */}
-            <div className="bg-white rounded-2xl shadow-lg p-6 mb-6">
-              <div className="flex flex-col sm:flex-row gap-4 mb-4">
-                <div className="flex-1 relative">
-                  <Icon name="Search" className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
-                  <input
-                    type="text"
-                    placeholder="Search offices..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full pl-12 pr-4 py-3 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 transition-colors"
-                  />
+            {/* Main Pokédex Interface */}
+            <div className="relative">
+              <div className="absolute -inset-1 bg-gradient-to-br from-red-700 via-red-600 to-red-800 rounded-3xl blur opacity-75"></div>
+              <div className="relative bg-gradient-to-br from-red-600 to-red-700 border-4 border-red-900 rounded-3xl shadow-2xl overflow-hidden">
+                <div className="h-3 bg-gradient-to-r from-red-800 via-red-700 to-red-800"></div>
+
+                <div className="p-6 sm:p-8">
+                  {/* Pokédex LEDs */}
+                  <div className="flex items-center gap-4 mb-6">
+                    <div className="relative">
+                      <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-300 to-blue-500 border-4 border-white shadow-[0_0_30px_rgba(59,130,246,0.6)]"></div>
+                      <div className="absolute inset-3 bg-gradient-to-br from-blue-100 to-transparent rounded-full"></div>
+                    </div>
+                    <div className="flex gap-2">
+                      <div className="w-5 h-5 rounded-full bg-gradient-to-br from-red-400 to-red-600 border-2 border-red-800 shadow-lg"></div>
+                      <div className="w-5 h-5 rounded-full bg-gradient-to-br from-yellow-300 to-yellow-500 border-2 border-yellow-700 shadow-lg"></div>
+                      <div className="w-5 h-5 rounded-full bg-gradient-to-br from-green-400 to-green-600 border-2 border-green-800 shadow-lg"></div>
+                    </div>
+                  </div>
+
+                  {/* Screen area */}
+                  <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-1 shadow-inner border-2 border-slate-950">
+                    <div className="bg-gradient-to-br from-emerald-100 to-teal-50 rounded-xl p-5 min-h-[200px]">
+                      {/* Search input */}
+                      <div className="relative mb-4">
+                        <Icon name="Search" className="absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-600 w-5 h-5" />
+                        <input
+                          type="text"
+                          placeholder="Search Office Name or Contact..."
+                          value={searchQuery}
+                          onChange={(e) => setSearchQuery(e.target.value)}
+                          onFocus={() => setIsSearchFocused(true)}
+                          onBlur={() => setTimeout(() => setIsSearchFocused(false), 200)}
+                          className="w-full pl-12 pr-4 py-3.5 bg-white border-3 border-slate-300 rounded-xl text-slate-800 placeholder:text-slate-500 focus:outline-none focus:ring-4 focus:ring-yellow-400 focus:border-yellow-400 transition-all font-semibold shadow-md"
+                        />
+                      </div>
+
+                      {/* Pokédex card display */}
+                      {isSearchFocused && featuredOffice && (
+                        <div className="relative mb-4">
+                          <div className="absolute -inset-1 bg-gradient-to-r from-yellow-400 via-orange-400 to-red-400 opacity-75 blur-lg rounded-2xl"></div>
+                          <div className="relative bg-gradient-to-br from-yellow-50 to-orange-50 border-4 border-orange-400 rounded-2xl p-6 shadow-2xl">
+                            <div className="flex items-start gap-5">
+                              <div className="relative flex-shrink-0">
+                                <div className="w-24 h-24 rounded-2xl bg-gradient-to-br from-red-500 via-orange-500 to-yellow-500 flex items-center justify-center shadow-xl border-4 border-white">
+                                  <span className="text-5xl font-black text-white drop-shadow-lg">
+                                    {featuredOffice.name?.[0]?.toUpperCase() || 'O'}
+                                  </span>
+                                </div>
+                                <div className="absolute -top-2 -right-2 w-8 h-8 bg-yellow-400 rounded-full border-3 border-white shadow-lg flex items-center justify-center">
+                                  <Icon name="Zap" className="w-4 h-4 text-orange-700" />
+                                </div>
+                              </div>
+
+                              <div className="flex-1">
+                                <div className="inline-block px-3 py-1 bg-red-500 text-white text-xs font-bold rounded-full mb-2 shadow">
+                                  CAPTURED
+                                </div>
+                                <h3 className="text-2xl font-black text-slate-800 mb-1 leading-tight">
+                                  {featuredOffice.name}
+                                </h3>
+                                {featuredOffice.contact && (
+                                  <p className="text-sm text-slate-600 font-semibold mb-3">
+                                    Contact: {featuredOffice.contact}
+                                  </p>
+                                )}
+                                <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-xl shadow-lg font-bold">
+                                  <Icon name="Phone" className="w-5 h-5" />
+                                  {featuredOffice.number}
+                                </div>
+                              </div>
+                            </div>
+
+                            <div className="mt-4 pt-4 border-t-2 border-orange-200">
+                              <p className="text-xs text-slate-600 font-semibold">
+                                💡 Keep typing to discover more offices in your Dex!
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Search Results */}
+                      {searchQuery && filteredOffices.length > 0 && (
+                        <div className="space-y-2 max-h-64 overflow-y-auto">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                            <p className="text-sm font-bold text-slate-700">
+                              Found {filteredOffices.length} Office{filteredOffices.length !== 1 ? 's' : ''}
+                            </p>
+                          </div>
+                          {filteredOffices.map((office) => (
+                            <div
+                              key={office.id}
+                              onClick={() => handleOfficeClick(office)}
+                              className="bg-white rounded-xl p-4 shadow-md hover:shadow-xl transition-all cursor-pointer border-2 border-slate-200 hover:border-yellow-400"
+                            >
+                              <div className="flex items-center gap-3">
+                                <Icon name="Building2" className="w-5 h-5 text-red-600 flex-shrink-0" />
+                                <div className="flex-1 min-w-0">
+                                  <h4 className="font-bold text-slate-800 truncate">{office.name}</h4>
+                                  {office.contact && (
+                                    <p className="text-xs text-slate-600">{office.contact}</p>
+                                  )}
+                                  <div className="flex items-center gap-1 text-sm text-blue-600 mt-1">
+                                    <Icon name="Phone" className="w-4 h-4" />
+                                    <span className="font-semibold">{office.number}</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Control Buttons */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                    <button
+                      onClick={() => setShowAllModal(true)}
+                      className="bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-300 hover:to-yellow-400 text-slate-900 px-6 py-4 rounded-2xl font-black text-lg flex items-center justify-center gap-3 transition-all shadow-xl hover:shadow-2xl border-3 border-yellow-600 hover:scale-105"
+                    >
+                      <Icon name="List" className="w-6 h-6" />
+                      View All
+                    </button>
+                    <button
+                      onClick={() => setShowAddModal(true)}
+                      className="bg-gradient-to-r from-green-400 to-emerald-500 hover:from-green-300 hover:to-emerald-400 text-white px-6 py-4 rounded-2xl font-black text-lg flex items-center justify-center gap-3 transition-all shadow-xl hover:shadow-2xl border-3 border-green-600 hover:scale-105"
+                    >
+                      <Icon name="Plus" className="w-6 h-6" />
+                      Catch New
+                    </button>
+                  </div>
                 </div>
               </div>
+            </div>
 
-              <div className="flex flex-col sm:flex-row gap-3">
-                <button
-                  onClick={() => setShowAllModal(true)}
-                  className="bg-slate-700 hover:bg-slate-800 text-white px-6 py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-colors shadow-md"
-                >
-                  <Icon name="List" className="w-5 h-5" />
-                  View All Directories
-                </button>
-                <button
-                  onClick={() => setShowAddModal(true)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-colors shadow-md"
-                >
-                  <Icon name="Plus" className="w-5 h-5" />
-                  Add Office
-                </button>
-              </div>
+            {/* Recent Captures */}
+            <div className="mt-8 relative">
+              <div className="absolute -inset-1 bg-gradient-to-br from-orange-500 to-yellow-500 rounded-3xl blur opacity-50"></div>
+              <div className="relative bg-gradient-to-br from-orange-100 to-yellow-50 border-4 border-orange-400 rounded-3xl shadow-2xl p-6">
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse shadow-lg"></div>
+                  <h2 className="text-3xl font-black text-slate-800">Recent Captures</h2>
+                </div>
 
-              {searchQuery && filteredOffices.length > 0 && (
-                <div className="mt-6 space-y-2">
-                  <h3 className="text-sm font-semibold text-slate-700 mb-3">Search Results ({filteredOffices.length})</h3>
-                  {filteredOffices.map((office) => (
-                    <div
-                      key={office.id}
-                      onClick={() => handleOfficeClick(office)}
-                      className="bg-maroon-800 rounded-xl shadow-md p-4 hover:shadow-lg transition-shadow cursor-pointer"
-                      style={{ backgroundColor: '#800020' }}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-3 mb-1">
-                            <Icon name="Building2" className="w-5 h-5 text-white flex-shrink-0" />
-                            <h3 className="text-base font-semibold text-white truncate">
+                {recentSearches.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Icon name="Search" className="w-20 h-20 text-slate-400 mx-auto mb-4" />
+                    <p className="text-slate-600 font-bold text-lg">No captures yet!</p>
+                    <p className="text-sm text-slate-500 mt-2">Search for an office to add it to your recent captures.</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {recentSearches.map((office) => (
+                      <div
+                        key={office.id}
+                        className="bg-white rounded-2xl border-3 border-slate-300 p-5 hover:border-orange-400 transition-all shadow-lg hover:shadow-xl cursor-pointer"
+                        onClick={() => handleOfficeClick(office)}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-red-400 to-orange-500 flex items-center justify-center text-white text-2xl font-black shadow-lg">
+                            {office.name?.[0]?.toUpperCase() || 'O'}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-lg font-bold text-slate-800 truncate">
                               {office.name}
                             </h3>
-                          </div>
-                          {office.contact && (
-                            <div className="text-sm text-gray-200 ml-8 mb-1">
-                              Contact: {office.contact}
+                            {office.contact && (
+                              <p className="text-sm text-slate-600 truncate">{office.contact}</p>
+                            )}
+                            <div className="flex items-center gap-2 text-blue-600 mt-1">
+                              <Icon name="Phone" className="w-4 h-4" />
+                              <span className="font-semibold text-sm">{office.number}</span>
                             </div>
-                          )}
-                          <div className="flex items-center gap-2 text-gray-200 ml-8">
-                            <Icon name="Phone" className="w-4 h-4 flex-shrink-0" />
-                            <a
-                              href={`tel:${office.number}`}
-                              className="hover:text-white transition-colors font-medium"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              {office.number}
-                            </a>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Recently Searched */}
-            <div className="bg-white rounded-2xl shadow-lg p-6">
-              <h2 className="text-2xl font-bold text-slate-800 mb-4">Recently Searched</h2>
-
-              {recentSearches.length === 0 ? (
-                <div className="text-center py-12">
-                  <Icon name="Search" className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                  <p className="text-slate-500">No recent searches yet</p>
-                  <p className="text-sm text-slate-400 mt-2">Search for an office to see it here</p>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  {recentSearches.map((office) => (
-                    <div
-                      key={office.id}
-                      className="bg-maroon-800 rounded-xl shadow-md p-5 hover:shadow-lg transition-shadow"
-                      style={{ backgroundColor: '#800020' }}
-                    >
-                      <div className="flex items-center justify-between">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-3 mb-2">
-                            <Icon name="Building2" className="w-5 h-5 text-white flex-shrink-0" />
-                            <h3 className="text-lg font-semibold text-white truncate">
-                              {office.name}
-                            </h3>
-                          </div>
-                          {office.contact && (
-                            <div className="text-sm text-gray-200 ml-8 mb-1">
-                              Contact: {office.contact}
-                            </div>
-                          )}
-                          <div className="flex items-center gap-2 text-gray-200 ml-8">
-                            <Icon name="Phone" className="w-4 h-4 flex-shrink-0" />
-                            <a
-                              href={`tel:${office.number}`}
-                              className="hover:text-white transition-colors font-medium"
-                            >
-                              {office.number}
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* View All Directories Modal */}
+            {/* View All Modal */}
             {showAllModal && (
-              <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-                <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[80vh] overflow-hidden flex flex-col">
-                  <div className="flex items-center justify-between p-6 border-b border-slate-200">
-                    <h2 className="text-2xl font-bold text-slate-800">All Directories ({offices.length})</h2>
+              <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+                <div className="bg-gradient-to-br from-red-50 to-orange-50 rounded-3xl shadow-2xl max-w-4xl w-full max-h-[85vh] overflow-hidden flex flex-col border-4 border-red-400">
+                  <div className="flex items-center justify-between p-6 border-b-4 border-red-300 bg-gradient-to-r from-red-500 to-orange-500">
+                    <h2 className="text-3xl font-black text-white drop-shadow-lg">All Offices ({offices.length})</h2>
                     <button
                       onClick={() => setShowAllModal(false)}
-                      className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+                      className="p-3 bg-white/20 hover:bg-white/30 rounded-xl transition-colors backdrop-blur"
                     >
-                      <Icon name="X" className="w-5 h-5 text-slate-600" />
+                      <Icon name="X" className="w-6 h-6 text-white" />
                     </button>
                   </div>
 
                   <div className="flex-1 overflow-y-auto p-6">
                     {offices.length === 0 ? (
                       <div className="text-center py-12">
-                        <Icon name="Building2" className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                        <p className="text-slate-500">No offices yet</p>
-                        <p className="text-sm text-slate-400 mt-2">Add your first office to get started</p>
+                        <Icon name="Building2" className="w-20 h-20 text-slate-400 mx-auto mb-4" />
+                        <p className="text-slate-600 font-bold text-xl">No offices in your Dex yet!</p>
+                        <p className="text-sm text-slate-500 mt-2">Start catching offices to build your directory.</p>
                       </div>
                     ) : (
-                      <div className="space-y-3">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {offices.map((office) => (
                           <div
                             key={office.id}
@@ -359,31 +456,22 @@
                               handleOfficeClick(office);
                               setShowAllModal(false);
                             }}
-                            className="bg-maroon-800 rounded-xl shadow-md p-5 hover:shadow-lg transition-shadow cursor-pointer"
-                            style={{ backgroundColor: '#800020' }}
+                            className="bg-white rounded-2xl shadow-md p-5 hover:shadow-xl transition-all cursor-pointer border-2 border-slate-200 hover:border-orange-400"
                           >
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-start justify-between gap-3">
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-3 mb-2">
-                                  <Icon name="Building2" className="w-5 h-5 text-white flex-shrink-0" />
-                                  <h3 className="text-lg font-semibold text-white truncate">
+                                  <Icon name="Building2" className="w-5 h-5 text-red-600 flex-shrink-0" />
+                                  <h3 className="text-lg font-bold text-slate-800 truncate">
                                     {office.name}
                                   </h3>
                                 </div>
                                 {office.contact && (
-                                  <div className="text-sm text-gray-200 ml-8 mb-1">
-                                    Contact: {office.contact}
-                                  </div>
+                                  <p className="text-sm text-slate-600 mb-2 ml-8">{office.contact}</p>
                                 )}
-                                <div className="flex items-center gap-2 text-gray-200 ml-8">
-                                  <Icon name="Phone" className="w-4 h-4 flex-shrink-0" />
-                                  <a
-                                    href={`tel:${office.number}`}
-                                    className="hover:text-white transition-colors font-medium"
-                                    onClick={(e) => e.stopPropagation()}
-                                  >
-                                    {office.number}
-                                  </a>
+                                <div className="flex items-center gap-2 text-blue-600 ml-8">
+                                  <Icon name="Phone" className="w-4 h-4" />
+                                  <span className="font-semibold">{office.number}</span>
                                 </div>
                               </div>
                               <div className="flex gap-2">
@@ -393,8 +481,7 @@
                                     startEdit(office);
                                     setShowAllModal(false);
                                   }}
-                                  className="p-2 text-gray-200 hover:text-white hover:bg-red-900 rounded-lg transition-colors"
-                                  aria-label="Edit office"
+                                  className="p-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
                                 >
                                   <Icon name="Edit2" className="w-5 h-5" />
                                 </button>
@@ -403,8 +490,7 @@
                                     e.stopPropagation();
                                     deleteOffice(office.id);
                                   }}
-                                  className="p-2 text-gray-200 hover:text-white hover:bg-red-900 rounded-lg transition-colors"
-                                  aria-label="Delete office"
+                                  className="p-2 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                                 >
                                   <Icon name="Trash2" className="w-5 h-5" />
                                 </button>
@@ -421,15 +507,15 @@
 
             {/* Add Office Modal */}
             {showAddModal && (
-              <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-                <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
+              <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+                <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 border-4 border-green-400">
                   <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-slate-800">Add New Office</h2>
+                    <h2 className="text-3xl font-black text-slate-800">Catch New Office</h2>
                     <button
                       onClick={() => setShowAddModal(false)}
-                      className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+                      className="p-2 hover:bg-green-50 rounded-lg transition-colors"
                     >
-                      <Icon name="X" className="w-5 h-5 text-slate-600" />
+                      <Icon name="X" className="w-6 h-6 text-slate-600" />
                     </button>
                   </div>
 
@@ -443,7 +529,7 @@
                         placeholder="e.g., Main Office"
                         value={newOffice.name}
                         onChange={(e) => setNewOffice({ ...newOffice, name: e.target.value })}
-                        className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 transition-colors"
+                        className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-green-500 transition-colors"
                       />
                     </div>
 
@@ -456,7 +542,7 @@
                         placeholder="e.g., John Smith (optional)"
                         value={newOffice.contact}
                         onChange={(e) => setNewOffice({ ...newOffice, contact: e.target.value })}
-                        className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 transition-colors"
+                        className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-green-500 transition-colors"
                       />
                     </div>
 
@@ -469,7 +555,7 @@
                         placeholder="e.g., (123) 456-7890"
                         value={newOffice.number}
                         onChange={(e) => setNewOffice({ ...newOffice, number: e.target.value })}
-                        className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 transition-colors"
+                        className="w-full px-4 py-3 border-2 border-slate-200 rounded-xl focus:outline-none focus:border-green-500 transition-colors"
                       />
                     </div>
                   </div>
@@ -483,7 +569,7 @@
                     </button>
                     <button
                       onClick={addOffice}
-                      className="flex-1 px-4 py-3 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-colors shadow-md"
+                      className="flex-1 px-4 py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl font-black hover:from-green-400 hover:to-emerald-400 transition-colors shadow-lg"
                     >
                       Add Office
                     </button>
@@ -494,18 +580,18 @@
 
             {/* Edit Office Modal */}
             {showEditModal && editingOffice && (
-              <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-                <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6">
+              <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+                <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 border-4 border-blue-400">
                   <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-2xl font-bold text-slate-800">Edit Office</h2>
+                    <h2 className="text-3xl font-black text-slate-800">Update Office</h2>
                     <button
                       onClick={() => {
                         setShowEditModal(false);
                         setEditingOffice(null);
                       }}
-                      className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
+                      className="p-2 hover:bg-blue-50 rounded-lg transition-colors"
                     >
-                      <Icon name="X" className="w-5 h-5 text-slate-600" />
+                      <Icon name="X" className="w-6 h-6 text-slate-600" />
                     </button>
                   </div>
 
@@ -562,7 +648,7 @@
                     </button>
                     <button
                       onClick={saveEdit}
-                      className="flex-1 px-4 py-3 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-colors shadow-md"
+                      className="flex-1 px-4 py-3 bg-gradient-to-r from-blue-500 to-cyan-500 text-white rounded-xl font-black hover:from-blue-400 hover:to-cyan-400 transition-colors shadow-lg"
                     >
                       Save Changes
                     </button>
