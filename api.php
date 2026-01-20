@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
     exit;
 }
 
-// Database Connection Details from your image
+// Database Connection Details
 // 
 // 
 // 
@@ -110,3 +110,4 @@ switch($method) {
 $conn->close();
 
 ?>
+
