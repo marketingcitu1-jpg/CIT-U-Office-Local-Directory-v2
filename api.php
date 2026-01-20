@@ -11,10 +11,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
 }
 
 // Database Connection Details from your image
-$servername = "sql100.infinityfree.com";
-$username = "if0_40946438"; 
-$password = "3sJAdvMhDa"; 
-$dbname = "if0_40946438_citulocaldirectory";
+// 
+// 
+// 
 
 $conn = new mysqli($servername, $username, $password, $dbname);
 
@@ -109,4 +108,5 @@ switch($method) {
 }
 
 $conn->close();
+
 ?>
